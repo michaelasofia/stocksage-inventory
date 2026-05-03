@@ -1,0 +1,82 @@
+<div class="min-h-screen flex items-center justify-center bg-[#f6f8fc] p-4">
+  <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-md">
+    <div class="flex items-center justify-center gap-3 mb-6">
+      <div class="w-12 h-12 rounded-2xl bg-orange-500 flex items-center justify-center">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path d="M20 7 12 3 4 7l8 4 8-4Z"></path>
+          <path d="M4 7v10l8 4 8-4V7"></path>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-black italic text-[#071833]">
+        STOCK<span class="text-orange-500">SAGE</span>
+      </h1>
+    </div>
+
+    <h2 class="text-2xl font-black mb-6 text-center text-[#071833]">Inventory Login</h2>
+
+    <form (ngSubmit)="login()">
+      <label class="font-bold text-sm">Login As</label>
+      <select
+        name="role"
+        [(ngModel)]="form.role"
+        class="w-full border p-3 rounded-xl mb-4 mt-1"
+      >
+        <option value="user">Standard User</option>
+        <option value="admin">Administrator</option>
+      </select>
+
+      <input
+        type="email"
+        name="email"
+        [(ngModel)]="form.email"
+        placeholder="Email"
+        required
+        class="w-full border p-3 rounded-xl mb-4"
+      />
+
+      <div class="relative mb-3">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          name="password"
+          [(ngModel)]="form.password"
+          placeholder="Password"
+          required
+          class="w-full border p-3 rounded-xl pr-20"
+        />
+
+        <button
+          type="button"
+          (click)="showPassword = !showPassword"
+          class="absolute right-3 top-3 text-sm font-bold text-orange-500"
+        >
+          {{ showPassword ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between mb-5 text-sm">
+        <label class="flex items-center gap-2">
+          <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" />
+          Remember me
+        </label>
+
+        <button type="button" (click)="forgotPassword()" class="text-orange-500 font-bold">
+          Forgot password?
+        </button>
+      </div>
+
+      <button
+        type="submit"
+        class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold p-3 rounded-xl transition transform hover:scale-105"
+      >
+        Login
+      </button>
+    </form>
+
+    <p class="text-center mt-5">
+      Don't have an account?
+      <a routerLink="/register" class="text-orange-500 font-bold">
+        Register
+      </a>
+    </p>
+  </div>
+</div>

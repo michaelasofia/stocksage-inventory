@@ -1,0 +1,59 @@
+<div class="min-h-screen bg-slate-100 p-6 md:p-8">
+  <div class="bg-white rounded-2xl shadow p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-emerald-700">Category Management</h1>
+      <a routerLink="/dashboard" class="text-emerald-700 font-semibold">Back to Dashboard</a>
+    </div>
+
+    <p *ngIf="errorMessage" class="bg-red-100 text-red-700 p-3 rounded mb-4">
+      {{ errorMessage }}
+    </p>
+
+    <form (ngSubmit)="submitCategory()" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+      <div>
+        <label class="font-semibold">Category Name</label>
+        <input [(ngModel)]="form.name" name="name" class="w-full border p-3 rounded-xl mt-1" placeholder="Example: School Supplies" />
+      </div>
+
+      <div>
+        <label class="font-semibold">Description</label>
+        <input [(ngModel)]="form.description" name="description" class="w-full border p-3 rounded-xl mt-1" placeholder="Category description" />
+      </div>
+
+      <button class="bg-emerald-600 text-white p-3 rounded-xl hover:bg-emerald-700 transition">
+        {{ editingId ? 'Update Category' : 'Add Category' }}
+      </button>
+
+      <button type="button" (click)="resetForm()" class="bg-gray-600 text-white p-3 rounded-xl hover:bg-gray-700 transition">
+        Clear
+      </button>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full border rounded-xl overflow-hidden">
+        <thead class="bg-emerald-700 text-white">
+          <tr>
+            <th class="p-3 text-left">Name</th>
+            <th class="p-3 text-left">Description</th>
+            <th class="p-3 text-left">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let category of categories" class="border-b hover:bg-emerald-50 transition">
+            <td class="p-3">{{ category.name }}</td>
+            <td class="p-3">{{ category.description }}</td>
+            <td class="p-3">
+              <button (click)="editCategory(category)" class="bg-amber-500 text-white px-4 py-2 rounded-lg mr-2">Edit</button>
+              <button (click)="deleteCategory(category._id)" class="bg-red-600 text-white px-4 py-2 rounded-lg">Delete</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="categories.length === 0">
+            <td colspan="3" class="p-4 text-center text-gray-500">No categories found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

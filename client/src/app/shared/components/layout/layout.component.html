@@ -1,0 +1,71 @@
+<div class="flex h-screen bg-[#f8fafc] overflow-hidden">
+  <!-- Sidebar: Hidden on Mobile, Visible on Desktop -->
+  <aside class="hidden lg:flex flex-col w-72 bg-brand-dark text-white p-6 transition-all duration-500 ease-in-out">
+    <div class="flex items-center gap-3 mb-10">
+      <div class="w-10 h-10 bg-brand-primary rounded-xl flex items-center justify-center animate-pulse">
+        <span class="material-icons text-white">inventory</span>
+      </div>
+      <h1 class="text-xl font-bold tracking-tight">STOCKSAGE</h1>
+    </div>
+
+    <nav class="flex-1 space-y-2">
+      <!-- Admin Only Links -->
+      <ng-container *ngIf="isAdmin">
+        <p class="text-slate-500 text-xs font-bold uppercase mb-4 px-3">Administration</p>
+        <a routerLink="/admin/dashboard" routerLinkActive="bg-brand-primary shadow-lg" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all hover:translate-x-2">
+          <span class="material-icons">dashboard</span> Dashboard
+        </a>
+        <a routerLink="/admin/products" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-all">
+          <span class="material-icons">inventory_2</span> Inventory CRUD
+        </a>
+        <a routerLink="/admin/users" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-all">
+          <span class="material-icons">people</span> Manage Users
+        </a>
+      </ng-container>
+
+      <!-- Standard User Links -->
+      <ng-container *ngIf="!isAdmin">
+        <p class="text-slate-500 text-xs font-bold uppercase mb-4 px-3">Operations</p>
+        <a routerLink="/user/products" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-all">
+          <span class="material-icons">shopping_cart</span> Export Products
+        </a>
+        <a routerLink="/user/history" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition-all">
+          <span class="material-icons">history</span> My History
+        </a>
+      </ng-container>
+    </nav>
+
+    <button (click)="logout()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-rose-400 hover:bg-rose-500/10 transition-colors">
+      <span class="material-icons">logout</span> Logout
+    </button>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 overflow-y-auto custom-scrollbar">
+    <!-- Top Header -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-10 px-8 py-4 flex justify-between items-center border-b border-slate-100">
+      <div class="lg:hidden flex items-center gap-2">
+         <span class="material-icons text-brand-primary">inventory</span>
+         <span class="font-bold">Sage</span>
+      </div>
+      <h2 class="hidden lg:block text-slate-400 font-medium">Welcome back, <span class="text-slate-800 font-bold">{{userName}}</span></h2>
+      
+      <div class="flex items-center gap-4">
+        <!-- Notification Bell (Real-time) -->
+        <div class="relative cursor-pointer group">
+          <span class="material-icons text-slate-400 group-hover:text-brand-primary transition-colors">notifications</span>
+          <span *ngIf="notifications.length > 0" class="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-[10px] text-white flex items-center justify-center rounded-full animate-bounce">
+            {{notifications.length}}
+          </span>
+        </div>
+        <div class="w-10 h-10 bg-slate-200 rounded-full border-2 border-white shadow-sm overflow-hidden">
+          <img src="https://ui-avatars.com/api/?name={{userName}}" alt="avatar">
+        </div>
+      </div>
+    </header>
+
+    <div class="p-4 md:p-8">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

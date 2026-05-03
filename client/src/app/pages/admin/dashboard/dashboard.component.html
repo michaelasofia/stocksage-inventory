@@ -1,0 +1,531 @@
+<div class="min-h-screen bg-[#f6f8fc] flex font-sans">
+  <aside class="w-72 bg-[#061126] text-white min-h-screen p-6 hidden md:flex flex-col shadow-2xl">
+    <div class="flex items-center gap-4 mb-10 transition transform hover:scale-105 duration-200">
+      <div class="w-14 h-14 rounded-2xl bg-orange-500 flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path d="M20 7 12 3 4 7l8 4 8-4Z"></path>
+          <path d="M4 7v10l8 4 8-4V7"></path>
+          <path d="M12 11v10"></path>
+        </svg>
+      </div>
+
+      <h1 class="text-2xl font-black italic tracking-wide">
+        STOCK<span class="text-orange-400">SAGE</span>
+      </h1>
+    </div>
+
+    <button
+      (click)="setView('inventory')"
+      class="w-full bg-orange-500 rounded-xl py-4 mb-10 font-bold shadow-lg transition transform hover:scale-105 hover:bg-orange-600 duration-200 flex items-center justify-center gap-2"
+    >
+      <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      Inventory Product
+    </button>
+
+    <nav class="space-y-4">
+      <button
+        (click)="setView('dashboard')"
+        [class.bg-orange-500]="activeView === 'dashboard'"
+        class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
+      >
+        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path d="M4 13h6V4H4v9ZM14 20h6V4h-6v16ZM4 20h6v-3H4v3Z"></path>
+        </svg>
+        Dashboard
+      </button>
+
+      <button
+        (click)="selectedCategory='All'; applyFilter(); setView('products')"
+        [class.bg-orange-500]="activeView === 'products'"
+        class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
+      >
+        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        Products
+      </button>
+
+      <button
+        (click)="setView('categories')"
+        [class.bg-orange-500]="activeView === 'categories'"
+        class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
+      >
+        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path d="M20 12 12 20 4 12l8-8 8 8Z"></path>
+          <path d="M12 8h.01"></path>
+        </svg>
+        Category
+      </button>
+
+      <button
+        (click)="setView('users')"
+        [class.bg-orange-500]="activeView === 'users'"
+        class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
+      >
+        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path d="M16 11a4 4 0 1 0-8 0"></path>
+          <path d="M4 21a8 8 0 0 1 16 0"></path>
+        </svg>
+        User Directory
+      </button>
+
+      <button
+        (click)="setView('import')"
+        [class.bg-orange-500]="activeView === 'import'"
+        class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
+      >
+        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path d="M12 3v12"></path>
+          <path d="m7 10 5 5 5-5"></path>
+          <path d="M5 21h14"></path>
+        </svg>
+        Import Stock
+      </button>
+
+      <button
+        (click)="setView('export')"
+        [class.bg-orange-500]="activeView === 'export'"
+        class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
+      >
+        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path d="M12 21V9"></path>
+          <path d="m7 14 5-5 5 5"></path>
+          <path d="M5 3h14"></path>
+        </svg>
+        Export Stock
+      </button>
+
+      <button
+        (click)="setView('history')"
+        [class.bg-orange-500]="activeView === 'history'"
+        class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
+      >
+        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+          <path d="M3 4v6h6"></path>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        History
+      </button>
+    </nav>
+
+    <button
+      (click)="logout()"
+      class="mt-auto border border-slate-700 px-5 py-4 rounded-xl text-left hover:text-orange-400 hover:border-orange-400 transition flex items-center gap-3"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+        <path d="m10 17 5-5-5-5"></path>
+        <path d="M15 12H3"></path>
+      </svg>
+      Sign Out
+    </button>
+  </aside>
+
+  <main class="flex-1 p-8">
+    <section class="bg-white rounded-3xl shadow p-6 mb-6 flex justify-between items-center">
+      <div>
+        <h2 class="text-3xl font-black text-[#071833]">{{ activeView | uppercase }}</h2>
+        <p class="font-bold">
+          <span class="text-orange-500">{{ name }}</span>
+          <span class="text-slate-400"> • {{ role }}</span>
+        </p>
+      </div>
+
+      <div class="relative flex items-center gap-4">
+        <button
+          type="button"
+          (click)="openNotifications()"
+          class="relative w-11 h-11 bg-blue-50 rounded-full flex items-center justify-center hover:scale-110 transition"
+        >
+          <svg class="w-6 h-6 text-[#071833]" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+
+          <span
+            *ngIf="notifications.length > 0"
+            class="absolute -top-2 -right-2 bg-red-600 text-white text-xs rounded-full px-2"
+          >
+            {{ notifications.length }}
+          </span>
+        </button>
+
+        <div
+          *ngIf="showNotifications"
+          class="absolute right-14 top-12 w-96 max-h-96 overflow-y-auto bg-white rounded-2xl shadow-xl border z-50 p-4"
+        >
+          <h3 class="font-black text-[#071833] mb-3">Notifications</h3>
+
+          <div *ngIf="notifications.length === 0" class="text-slate-400">
+            No notifications yet
+          </div>
+
+          <div *ngFor="let notification of notifications" class="border-b py-3 text-sm">
+            <p class="font-bold text-[#071833]">{{ notification.message }}</p>
+            <p class="text-slate-400">{{ notification.createdAt | date:'medium' }}</p>
+          </div>
+        </div>
+
+        <div class="w-11 h-11 bg-blue-50 rounded-full flex items-center justify-center font-black text-[#071833]">
+          {{ name.charAt(0) }}
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="activeView === 'dashboard'">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-3xl shadow p-6 hover:scale-105 transition min-h-[210px] relative overflow-hidden">
+  <div class="w-11 h-11 rounded-2xl bg-orange-100 flex items-center justify-center mb-4">
+    <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+      <path d="M8 2v4M16 2v4M3 10h18"></path>
+      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+    </svg>
+  </div>
+
+  <p class="text-slate-400 font-bold uppercase">Today</p>
+
+  <h3 class="absolute right-8 top-8 text-8xl font-black text-[#071833] leading-none">
+    {{ currentDayNumber }}
+  </h3>
+
+  <p class="text-orange-500 font-bold mt-12">{{ currentDate }}</p>
+  <p class="text-slate-500 font-bold">{{ currentTime }}</p>
+</div>
+
+        <div class="bg-white rounded-3xl shadow p-8 hover:scale-105 transition">
+          <div class="w-11 h-11 rounded-2xl bg-orange-100 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path d="M20 7 12 3 4 7l8 4 8-4Z"></path>
+              <path d="M4 7v10l8 4 8-4V7"></path>
+            </svg>
+          </div>
+          <p class="text-slate-400 font-bold uppercase">Total Products</p>
+          <h3 class="text-5xl font-black text-[#071833]">{{ productCount }}</h3>
+        </div>
+
+        <div *ngFor="let item of categoryStock" class="bg-white rounded-3xl shadow p-8 hover:scale-105 transition">
+          <p class="text-slate-400 font-bold uppercase">{{ item.category }}</p>
+          <h3 class="text-5xl font-black text-[#071833]">{{ item.stock }}</h3>
+          <p class="font-bold" [ngClass]="getPercentColor(item.percent)">
+            {{ item.percent }}% of stock
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl shadow p-8">
+          <h3 class="text-xl font-black text-[#071833] mb-6">STOCK PER CATEGORY</h3>
+          <div class="h-80">
+            <canvas #stockChart></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow p-8">
+          <h3 class="text-xl font-black text-[#071833] mb-6">WEEKLY IMPORT / EXPORT BY CATEGORY</h3>
+          <div class="h-80">
+            <canvas #weeklyChart></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="activeView === 'inventory'" class="bg-white rounded-3xl shadow p-8">
+      <div class="flex items-center gap-3 mb-2">
+        <svg class="w-8 h-8 text-orange-500" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path d="M20 7 12 3 4 7l8 4 8-4Z"></path>
+          <path d="M4 7v10l8 4 8-4V7"></path>
+        </svg>
+        <h1 class="text-3xl font-black text-[#071833]">Product Form</h1>
+      </div>
+      <p class="text-slate-500 mb-8">Add or update product information</p>
+
+      <form (ngSubmit)="saveProduct(false)" class="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <div>
+          <label class="font-bold">Product ID *</label>
+          <input [(ngModel)]="productForm.productId" name="productId" readonly class="w-full border p-3 rounded-xl mt-1 bg-slate-100" />
+        </div>
+
+        <div>
+          <label class="font-bold">Product Name *</label>
+          <input [(ngModel)]="productForm.name" name="name" class="w-full border p-3 rounded-xl mt-1" required />
+        </div>
+
+        <div>
+          <label class="font-bold">Category *</label>
+          <select [(ngModel)]="productForm.category" name="category" class="w-full border p-3 rounded-xl mt-1" required>
+            <option value="">-- Select Category --</option>
+            <option *ngFor="let category of categoriesList" [value]="category">{{ category }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="font-bold">Supplier *</label>
+          <input [(ngModel)]="productForm.supplier" name="supplier" class="w-full border p-3 rounded-xl mt-1" required />
+        </div>
+
+        <div>
+          <label class="font-bold">Barcode</label>
+          <input [(ngModel)]="productForm.barcode" name="barcode" readonly class="w-full border p-3 rounded-xl mt-1 bg-slate-100" />
+        </div>
+
+        <div>
+          <label class="font-bold">Unit *</label>
+          <select [(ngModel)]="productForm.unit" name="unit" class="w-full border p-3 rounded-xl mt-1" required>
+            <option value="">-- Select Unit --</option>
+            <option *ngFor="let unit of unitsList" [value]="unit">{{ unit }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="font-bold">Purchase Price *</label>
+          <input type="number" [(ngModel)]="productForm.purchasePrice" name="purchasePrice" class="w-full border p-3 rounded-xl mt-1" />
+        </div>
+
+        <div>
+          <label class="font-bold">Selling Price *</label>
+          <input type="number" [(ngModel)]="productForm.sellingPrice" name="sellingPrice" class="w-full border p-3 rounded-xl mt-1" />
+        </div>
+
+        <div>
+          <label class="font-bold">Quantity *</label>
+          <input type="number" [(ngModel)]="productForm.quantity" name="quantity" class="w-full border p-3 rounded-xl mt-1" />
+        </div>
+
+        <div>
+          <label class="font-bold">Location</label>
+          <input [(ngModel)]="productForm.location" name="location" class="w-full border p-3 rounded-xl mt-1" />
+        </div>
+
+        <div>
+          <label class="font-bold">Expiry Date</label>
+          <input type="date" [(ngModel)]="productForm.expiryDate" name="expiryDate" class="w-full border p-3 rounded-xl mt-1" />
+        </div>
+
+        <div>
+          <label class="font-bold">Added By</label>
+          <input [(ngModel)]="productForm.addedBy" name="addedBy" readonly class="w-full border p-3 rounded-xl mt-1 bg-slate-100" />
+        </div>
+
+        <div class="md:col-span-4">
+          <label class="font-bold">Description</label>
+          <textarea [(ngModel)]="productForm.description" name="description" class="w-full border p-3 rounded-xl mt-1 h-24"></textarea>
+        </div>
+
+        <div class="md:col-span-4 flex justify-end gap-4">
+          <button type="button" (click)="productForm=createEmptyForm(); editingProductId=null" class="px-6 py-3 bg-slate-100 rounded-xl hover:bg-slate-200">
+            Cancel
+          </button>
+
+          <button type="submit" [disabled]="isSaving" class="px-8 py-3 bg-orange-500 text-white rounded-xl hover:bg-orange-600">
+            {{ isSaving ? 'Saving...' : 'Save' }}
+          </button>
+
+          <button type="button" [disabled]="isSaving" (click)="saveProduct(true)" class="px-8 py-3 bg-[#061126] text-white rounded-xl hover:bg-[#0b1f45]">
+            Save & Add New
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section *ngIf="activeView === 'products'" class="bg-white rounded-3xl shadow p-8">
+      <div class="flex justify-between items-center mb-6">
+        <div>
+          <h2 class="text-3xl font-black text-[#071833]">Products</h2>
+          <p class="text-slate-500">Category: {{ selectedCategory }}</p>
+        </div>
+
+        <input [(ngModel)]="searchText" (input)="applyFilter()" placeholder="Search product..." class="border p-3 rounded-xl w-72" />
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border">
+          <thead class="bg-[#061126] text-white">
+            <tr>
+              <th class="p-3 text-left">Product ID</th>
+              <th class="p-3 text-left">Barcode</th>
+              <th class="p-3 text-left">Name</th>
+              <th class="p-3 text-left">Category</th>
+              <th class="p-3 text-left">Supplier</th>
+              <th class="p-3 text-left">Qty</th>
+              <th class="p-3 text-left">Price</th>
+              <th class="p-3 text-left">Location</th>
+              <th class="p-3 text-left">Expiry</th>
+              <th class="p-3 text-left">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let product of filteredProducts" class="border-b hover:bg-orange-50">
+              <td class="p-3">{{ product.productId }}</td>
+              <td class="p-3">{{ product.barcode }}</td>
+              <td class="p-3 font-bold">{{ product.name }}</td>
+              <td class="p-3">{{ product.category }}</td>
+              <td class="p-3">{{ product.supplier }}</td>
+              <td class="p-3">{{ product.quantity }}</td>
+              <td class="p-3">₱{{ product.sellingPrice }}</td>
+              <td class="p-3">{{ product.location }}</td>
+              <td class="p-3">{{ product.expiryDate }}</td>
+              <td class="p-3 flex gap-2">
+                <button (click)="editProduct(product)" class="bg-yellow-500 text-white px-3 py-1 rounded-lg">Edit</button>
+                <button (click)="deleteProduct(product)" class="bg-red-600 text-white px-3 py-1 rounded-lg">Delete</button>
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredProducts.length === 0">
+              <td colspan="10" class="text-center p-5 text-slate-400">No products found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section *ngIf="activeView === 'categories'">
+      <h2 class="text-3xl font-black text-[#071833] mb-6">Categories</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div
+          *ngFor="let item of categoryStock"
+          (click)="openCategory(item.category)"
+          class="bg-white rounded-3xl shadow p-8 cursor-pointer hover:scale-105 transition border-l-8 border-orange-500"
+        >
+          <h3 class="text-2xl font-black">{{ item.category }}</h3>
+          <p class="text-5xl font-black mt-4">{{ item.stock }}</p>
+          <p class="font-bold" [ngClass]="getPercentColor(item.percent)">
+            {{ item.percent }}% of total stock
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="activeView === 'import' || activeView === 'export'" class="bg-white rounded-3xl shadow p-8">
+      <h2 class="text-3xl font-black text-[#071833] mb-6">
+        {{ activeView === 'import' ? 'Import Stock' : 'Export Stock' }}
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div
+          *ngFor="let item of categoryStock"
+          (click)="movementForm.category=item.category; movementForm.productId=''"
+          class="bg-slate-50 rounded-2xl p-6 cursor-pointer hover:scale-105 transition border-l-8 border-orange-500"
+        >
+          <h3 class="text-xl font-black">{{ item.category }}</h3>
+          <p class="text-3xl font-black">{{ item.stock }}</p>
+        </div>
+      </div>
+
+      <form (ngSubmit)="submitMovement()" class="grid grid-cols-1 md:grid-cols-3 gap-5 border-t pt-6">
+        <div>
+          <label class="font-bold">Selected Category</label>
+          <input [(ngModel)]="movementForm.category" name="movementCategory" readonly class="w-full border p-3 rounded-xl mt-1 bg-slate-100" />
+        </div>
+
+        <div>
+          <label class="font-bold">Product</label>
+          <select [(ngModel)]="movementForm.productId" name="movementProduct" class="w-full border p-3 rounded-xl mt-1">
+            <option value="">-- Select Product --</option>
+            <option *ngFor="let product of movementProducts" [value]="product._id">
+              {{ product.name }} - Current Stock: {{ product.quantity }}
+            </option>
+          </select>
+        </div>
+
+        <div>
+          <label class="font-bold">Quantity</label>
+          <input type="number" [(ngModel)]="movementForm.quantity" name="movementQuantity" class="w-full border p-3 rounded-xl mt-1" />
+        </div>
+
+        <div class="md:col-span-3 flex justify-end">
+          <button
+            class="px-8 py-3 text-white rounded-xl"
+            [class.bg-green-600]="activeView === 'import'"
+            [class.bg-blue-600]="activeView === 'export'"
+          >
+            {{ activeView === 'import' ? 'Import Stock' : 'Export Stock' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section *ngIf="activeView === 'history'" class="bg-white rounded-3xl shadow p-8">
+      <h2 class="text-3xl font-black text-[#071833] mb-6">Stock History</h2>
+
+      <table class="w-full border">
+        <thead class="bg-[#061126] text-white">
+          <tr>
+            <th class="p-3 text-left">Type</th>
+            <th class="p-3 text-left">Product</th>
+            <th class="p-3 text-left">Category</th>
+            <th class="p-3 text-left">Quantity</th>
+            <th class="p-3 text-left">User</th>
+            <th class="p-3 text-left">Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of stockHistory" class="border-b hover:bg-orange-50">
+            <td class="p-3 font-bold" [class.text-green-600]="item.type === 'import'" [class.text-red-600]="item.type === 'export'">
+              {{ item.type | uppercase }}
+            </td>
+            <td class="p-3">{{ item.productName }}</td>
+            <td class="p-3">{{ item.category }}</td>
+            <td class="p-3">{{ item.quantity }}</td>
+            <td class="p-3">{{ item.userName }} • {{ item.role }}</td>
+            <td class="p-3">{{ item.createdAt | date:'medium' }}</td>
+          </tr>
+
+          <tr *ngIf="stockHistory.length === 0">
+            <td colspan="6" class="p-5 text-center text-slate-400">No history yet</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section *ngIf="activeView === 'users'" class="bg-white rounded-3xl shadow p-8">
+      <h2 class="text-3xl font-black text-[#071833] mb-6">User Directory</h2>
+
+      <form (ngSubmit)="saveUser()" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <input [(ngModel)]="userForm.name" name="userName" placeholder="Name" class="border p-3 rounded-xl" />
+        <input [(ngModel)]="userForm.email" name="userEmail" placeholder="Email" class="border p-3 rounded-xl" />
+
+        <select [(ngModel)]="userForm.role" name="userRole" class="border p-3 rounded-xl">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <button class="bg-orange-500 text-white rounded-xl">
+          Save User
+        </button>
+      </form>
+
+      <table class="w-full border">
+        <thead class="bg-[#061126] text-white">
+          <tr>
+            <th class="p-3 text-left">Name</th>
+            <th class="p-3 text-left">Email</th>
+            <th class="p-3 text-left">Role</th>
+            <th class="p-3 text-left">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let user of users" class="border-b hover:bg-orange-50">
+            <td class="p-3 font-bold">{{ user.name }}</td>
+            <td class="p-3">{{ user.email }}</td>
+            <td class="p-3">{{ user.role }}</td>
+            <td class="p-3">
+              <button (click)="editUser(user)" class="bg-yellow-500 text-white px-3 py-1 rounded-lg mr-2">Edit</button>
+              <button (click)="deleteUser(user)" class="bg-red-600 text-white px-3 py-1 rounded-lg">Delete</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="users.length === 0">
+            <td colspan="4" class="text-center p-5 text-slate-400">No users found</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>

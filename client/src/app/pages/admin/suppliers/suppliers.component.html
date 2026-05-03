@@ -1,0 +1,78 @@
+<div class="min-h-screen bg-slate-100 p-6 md:p-8">
+  <div class="bg-white rounded-2xl shadow p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-emerald-700">Supplier Management</h1>
+      <a routerLink="/dashboard" class="text-emerald-700 font-semibold">Back to Dashboard</a>
+    </div>
+
+    <p *ngIf="errorMessage" class="bg-red-100 text-red-700 p-3 rounded mb-4">
+      {{ errorMessage }}
+    </p>
+
+    <form (ngSubmit)="submitSupplier()" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+      <div>
+        <label class="font-semibold">Supplier Name</label>
+        <input [(ngModel)]="form.name" name="name" class="w-full border p-3 rounded-xl mt-1" />
+      </div>
+
+      <div>
+        <label class="font-semibold">Contact Person</label>
+        <input [(ngModel)]="form.contactPerson" name="contactPerson" class="w-full border p-3 rounded-xl mt-1" />
+      </div>
+
+      <div>
+        <label class="font-semibold">Phone</label>
+        <input [(ngModel)]="form.phone" name="phone" class="w-full border p-3 rounded-xl mt-1" />
+      </div>
+
+      <div>
+        <label class="font-semibold">Email</label>
+        <input [(ngModel)]="form.email" name="email" class="w-full border p-3 rounded-xl mt-1" />
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="font-semibold">Address</label>
+        <input [(ngModel)]="form.address" name="address" class="w-full border p-3 rounded-xl mt-1" />
+      </div>
+
+      <button class="bg-emerald-600 text-white p-3 rounded-xl hover:bg-emerald-700 transition">
+        {{ editingId ? 'Update Supplier' : 'Add Supplier' }}
+      </button>
+
+      <button type="button" (click)="resetForm()" class="bg-gray-600 text-white p-3 rounded-xl hover:bg-gray-700 transition">
+        Clear
+      </button>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full border">
+        <thead class="bg-emerald-700 text-white">
+          <tr>
+            <th class="p-3 text-left">Name</th>
+            <th class="p-3 text-left">Contact</th>
+            <th class="p-3 text-left">Phone</th>
+            <th class="p-3 text-left">Email</th>
+            <th class="p-3 text-left">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let supplier of suppliers" class="border-b hover:bg-emerald-50 transition">
+            <td class="p-3">{{ supplier.name }}</td>
+            <td class="p-3">{{ supplier.contactPerson }}</td>
+            <td class="p-3">{{ supplier.phone }}</td>
+            <td class="p-3">{{ supplier.email }}</td>
+            <td class="p-3">
+              <button (click)="editSupplier(supplier)" class="bg-amber-500 text-white px-4 py-2 rounded-lg mr-2">Edit</button>
+              <button (click)="deleteSupplier(supplier._id)" class="bg-red-600 text-white px-4 py-2 rounded-lg">Delete</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="suppliers.length === 0">
+            <td colspan="5" class="p-4 text-center text-gray-500">No suppliers found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

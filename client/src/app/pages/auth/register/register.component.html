@@ -1,0 +1,100 @@
+<div class="min-h-screen flex items-center justify-center bg-[#f6f8fc] p-4">
+  <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-md">
+    <div class="flex items-center justify-center gap-3 mb-6">
+      <div class="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center font-black">
+        S
+      </div>
+      <h1 class="text-2xl font-black italic text-[#061126]">
+        STOCK<span class="text-orange-500">SAGE</span>
+      </h1>
+    </div>
+
+    <h2 class="text-2xl font-black mb-6 text-center text-[#061126]">
+      Create Account
+    </h2>
+
+    <form (ngSubmit)="register()" #registerForm="ngForm">
+      <div class="mb-4">
+        <label class="font-bold text-[#061126]">Full Name</label>
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="form.name"
+          required
+          placeholder="Enter your full name"
+          class="w-full border p-3 rounded-xl mt-1"
+        />
+      </div>
+
+      <div class="mb-4">
+        <label class="font-bold text-[#061126]">Email Address</label>
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="form.email"
+          required
+          placeholder="mail@example.com"
+          class="w-full border p-3 rounded-xl mt-1"
+        />
+      </div>
+
+      <div class="mb-4">
+        <label class="font-bold text-[#061126]">Password</label>
+        <div class="flex">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="form.password"
+            required
+            placeholder="Enter password"
+            class="w-full border p-3 rounded-l-xl mt-1"
+          />
+
+          <button
+            type="button"
+            (click)="showPassword = !showPassword"
+            class="border px-4 rounded-r-xl mt-1 bg-slate-100"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="font-bold text-[#061126]">Account Type</label>
+        <select
+          name="role"
+          [(ngModel)]="form.role"
+          class="w-full border p-3 rounded-xl mt-1"
+        >
+          <option value="user">Standard User</option>
+          <option value="admin">Administrator</option>
+        </select>
+      </div>
+
+      <div class="mb-6" *ngIf="form.role === 'admin'">
+        <label class="font-bold text-[#061126]">Admin Registration Key</label>
+        <input
+          type="password"
+          name="adminKey"
+          [(ngModel)]="form.adminKey"
+          placeholder="Enter admin key"
+          class="w-full border p-3 rounded-xl mt-1"
+        />
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="!registerForm.valid"
+        class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold p-3 rounded-xl disabled:opacity-50"
+      >
+        Register Account
+      </button>
+    </form>
+
+    <p class="text-center mt-6">
+      Already have an account?
+      <a routerLink="/" class="text-orange-500 font-bold">Login</a>
+    </p>
+  </div>
+</div>

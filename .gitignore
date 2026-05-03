@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.angular
+.vscode
+uploads
+.DS_Store

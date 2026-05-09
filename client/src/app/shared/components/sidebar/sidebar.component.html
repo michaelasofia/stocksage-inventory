@@ -1,51 +1,116 @@
-<aside class="w-72 bg-[#0F172A] fixed h-full flex flex-col z-50 shadow-2xl border-r border-slate-800 transition-all duration-300">
-  
-  <!-- LOGO SECTION (Fixed Panel Shape) -->
+<!-- MOBILE MENU BUTTON -->
+<button
+  type="button"
+  (click)="toggleSidebar()"
+  class="fixed top-4 left-4 z-[70] md:hidden bg-[#0F172A] text-white w-12 h-12 rounded-xl shadow-xl flex items-center justify-center"
+>
+  <span class="material-icons">
+    {{ isSidebarOpen ? 'close' : 'menu' }}
+  </span>
+</button>
+
+<!-- MOBILE DARK OVERLAY -->
+<div
+  *ngIf="isSidebarOpen"
+  (click)="closeSidebar()"
+  class="fixed inset-0 bg-black/50 z-[55] md:hidden"
+></div>
+
+<!-- SIDEBAR -->
+<aside
+  class="w-72 bg-[#0F172A] fixed top-0 left-0 h-full flex flex-col z-[60] shadow-2xl border-r border-slate-800 transition-transform duration-300"
+  [class.-translate-x-full]="!isSidebarOpen"
+  [class.translate-x-0]="isSidebarOpen"
+  [class.md\:translate-x-0]="true"
+>
+  <!-- LOGO SECTION -->
   <div class="p-8 flex items-center gap-4 border-b border-slate-800/50">
-    <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 overflow-hidden border border-indigo-400">
-      <!-- Image Logo fits perfectly here -->
+    <div class="w-12 h-12 rounded-2xl bg-orange-600 flex items-center justify-center shadow-lg overflow-hidden border border-orange-400">
       <img src="assets/logo.png" alt="S" class="w-full h-full object-cover">
     </div>
-    <span class="text-white font-black tracking-tighter text-xl uppercase italic">Stock<span class="text-indigo-400">Sage</span></span>
+
+    <span class="text-white font-black tracking-tighter text-xl uppercase italic">
+      Stock<span class="text-orange-400">Sage</span>
+    </span>
   </div>
 
   <!-- PRIMARY ACTION -->
   <div class="px-6 py-8">
-    <button routerLink="/admin/products" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-3 shadow-xl transition-all active:scale-95 group">
+    <button
+      routerLink="/admin/products"
+      (click)="closeSidebar()"
+      class="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-3 shadow-xl transition-all active:scale-95"
+    >
       <span class="material-icons">add_circle</span>
       Inventory Product
     </button>
   </div>
 
-  <!-- NAVIGATION (Clean Labels, No Underscores) -->
-  <nav class="flex-1 px-4 space-y-1">
-    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest px-4 mb-4 font-sans">Main Console</p>
-    
-    <a routerLink="/admin/dashboard" routerLinkActive="bg-indigo-600/10 text-indigo-400 border-r-4 border-indigo-500" class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold group">
-      <span class="material-icons">dashboard</span> Dashboard
+  <!-- NAVIGATION -->
+  <nav class="flex-1 px-4 space-y-1 overflow-y-auto">
+    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest px-4 mb-4 font-sans">
+      Main Console
+    </p>
+
+    <a
+      routerLink="/admin/dashboard"
+      routerLinkActive="bg-orange-600/10 text-orange-400 border-r-4 border-orange-500"
+      (click)="closeSidebar()"
+      class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold"
+    >
+      <span class="material-icons">dashboard</span>
+      Dashboard
     </a>
 
-    <a routerLink="/admin/products" routerLinkActive="bg-indigo-600/10 text-indigo-400 border-r-4 border-indigo-500" class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold group">
-      <span class="material-icons">inventory</span> Products
+    <a
+      routerLink="/admin/products"
+      routerLinkActive="bg-orange-600/10 text-orange-400 border-r-4 border-orange-500"
+      (click)="closeSidebar()"
+      class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold"
+    >
+      <span class="material-icons">inventory</span>
+      Products
     </a>
 
-    <a routerLink="/admin/categories" routerLinkActive="bg-indigo-600/10 text-indigo-400 border-r-4 border-indigo-500" class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold group">
-      <span class="material-icons">category</span> Categories
+    <a
+      routerLink="/admin/categories"
+      routerLinkActive="bg-orange-600/10 text-orange-400 border-r-4 border-orange-500"
+      (click)="closeSidebar()"
+      class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold"
+    >
+      <span class="material-icons">category</span>
+      Categories
     </a>
 
-    <a routerLink="/admin/suppliers" routerLinkActive="bg-indigo-600/10 text-indigo-400 border-r-4 border-indigo-500" class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold group">
-      <span class="material-icons">local_shipping</span> Suppliers
+    <a
+      routerLink="/admin/suppliers"
+      routerLinkActive="bg-orange-600/10 text-orange-400 border-r-4 border-orange-500"
+      (click)="closeSidebar()"
+      class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold"
+    >
+      <span class="material-icons">local_shipping</span>
+      Suppliers
     </a>
 
-    <a routerLink="/admin/users" routerLinkActive="bg-indigo-600/10 text-indigo-400 border-r-4 border-indigo-500" class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold group">
-      <span class="material-icons">people_alt</span> User Directory
+    <a
+      routerLink="/admin/users"
+      routerLinkActive="bg-orange-600/10 text-orange-400 border-r-4 border-orange-500"
+      (click)="closeSidebar()"
+      class="flex items-center gap-4 px-4 py-4 rounded-xl text-slate-400 hover:bg-slate-800 transition-all font-bold"
+    >
+      <span class="material-icons">people_alt</span>
+      User Directory
     </a>
   </nav>
 
+  <!-- LOGOUT -->
   <div class="p-8 border-t border-slate-800/50">
-    <!-- logout logic moved to component.ts -->
-    <button (click)="logout()" class="flex items-center gap-3 text-slate-500 hover:text-rose-400 font-bold transition-all">
-      <span class="material-icons">logout</span> Sign Out
+    <button
+      (click)="logout()"
+      class="flex items-center gap-3 text-slate-400 hover:text-rose-400 font-bold transition-all"
+    >
+      <span class="material-icons">logout</span>
+      Sign Out
     </button>
   </div>
 </aside>

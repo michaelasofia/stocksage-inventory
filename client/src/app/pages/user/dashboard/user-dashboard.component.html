@@ -1,5 +1,26 @@
 <div class="min-h-screen bg-[#f6f8fc] flex font-sans">
-  <aside class="w-72 bg-[#061126] text-white min-h-screen p-6 hidden md:flex flex-col shadow-2xl">
+  <!-- MOBILE MENU BUTTON -->
+  <button
+  type="button"
+  (click)="toggleSidebar()"
+  class="fixed top-4 left-4 z-[70] md:hidden bg-[#061126] text-white w-12 h-12 rounded-xl shadow-xl flex items-center justify-center text-2xl"
+>
+  <span *ngIf="!isSidebarOpen">☰</span>
+  <span *ngIf="isSidebarOpen">×</span>
+</button>
+
+  <!-- MOBILE DARK OVERLAY -->
+  <div
+    *ngIf="isSidebarOpen"
+    (click)="closeSidebar()"
+    class="fixed inset-0 bg-black/50 z-[55] md:hidden"
+  ></div>
+
+  <!-- RESPONSIVE SIDEBAR -->
+  <aside
+    class="w-72 bg-[#061126] text-white min-h-screen p-6 flex flex-col shadow-2xl fixed top-0 left-0 z-[60] transition-transform duration-300 md:translate-x-0"
+    [ngClass]="isSidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+  >
     <div class="flex items-center gap-4 mb-10 transition transform hover:scale-105 duration-200">
       <div class="w-14 h-14 rounded-2xl bg-orange-500 flex items-center justify-center shadow-lg">
         <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -15,7 +36,7 @@
     </div>
 
     <button
-      (click)="setView('inventory')"
+      (click)="setView('inventory'); closeSidebar()"
       class="w-full bg-orange-500 rounded-xl py-4 mb-10 font-bold shadow-lg transition transform hover:scale-105 hover:bg-orange-600 duration-200 flex items-center justify-center gap-2"
     >
       <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -26,7 +47,7 @@
 
     <nav class="space-y-4">
       <button
-        (click)="setView('dashboard')"
+        (click)="setView('dashboard'); closeSidebar()"
         [class.bg-orange-500]="activeView === 'dashboard'"
         class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
       >
@@ -37,7 +58,7 @@
       </button>
 
       <button
-        (click)="selectedCategory='All'; applyFilter(); setView('products')"
+        (click)="selectedCategory='All'; applyFilter(); setView('products'); closeSidebar()"
         [class.bg-orange-500]="activeView === 'products'"
         class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
       >
@@ -48,7 +69,7 @@
       </button>
 
       <button
-        (click)="setView('categories')"
+        (click)="setView('categories'); closeSidebar()"
         [class.bg-orange-500]="activeView === 'categories'"
         class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
       >
@@ -60,7 +81,7 @@
       </button>
 
       <button
-        (click)="setView('import')"
+        (click)="setView('import'); closeSidebar()"
         [class.bg-orange-500]="activeView === 'import'"
         class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
       >
@@ -73,7 +94,7 @@
       </button>
 
       <button
-        (click)="setView('export')"
+        (click)="setView('export'); closeSidebar()"
         [class.bg-orange-500]="activeView === 'export'"
         class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
       >
@@ -86,7 +107,7 @@
       </button>
 
       <button
-        (click)="setView('history')"
+        (click)="setView('history'); closeSidebar()"
         [class.bg-orange-500]="activeView === 'history'"
         class="w-full text-left px-5 py-4 rounded-xl hover:bg-orange-500/20 transition flex items-center gap-3"
       >
@@ -112,7 +133,7 @@
     </button>
   </aside>
 
-  <main class="flex-1 p-8">
+  <main class="flex-1 p-4 pt-20 md:p-8 md:ml-72">
     <section class="bg-white rounded-3xl shadow p-6 mb-6 flex justify-between items-center">
       <div>
         <h2 class="text-3xl font-black text-[#071833]">{{ activeView | uppercase }}</h2>

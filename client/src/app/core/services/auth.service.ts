@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
   providedIn: 'root'
 })
 export class AuthService {
-  private API = 'http://localhost:5000/api/auth';
+  private API = 'https://stocksage-inventory.onrender.com/api/auth';
 
   constructor(private http: HttpClient, private router: Router) {}
 

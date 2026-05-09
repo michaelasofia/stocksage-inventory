@@ -31,6 +31,16 @@ type AdminView =
   templateUrl: './dashboard.component.html'
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+  isSidebarOpen = false;
+
+  toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  closeSidebar(): void {
+    this.isSidebarOpen = false;
+  }
+
   activeView: AdminView = 'dashboard';
 
   name = 'Admin';
@@ -40,7 +50,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   filteredProducts: any[] = [];
   categoryStock: any[] = [];
   stockHistory: any[] = [];
+
+  // ✅ Notification state
   notifications: any[] = [];
+  unreadCount = 0;
+  hasNewNotification = false;
+
   users: any[] = [];
 
   productCount = 0;
@@ -131,9 +146,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private getHeaders() {
     const token = sessionStorage.getItem('token') || '';
-    return {
-      headers: new HttpHeaders({ Authorization: `Bearer ${token}` })
-    };
+    return { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) };
   }
 
   private normalizeProducts(res: any): any[] {
@@ -269,51 +282,87 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   listenToRealtime(): void {
-    this.socketService.on('productChanged', () => this.loadDashboardData());
-    this.socketService.on('productDeleted', () => this.loadDashboardData());
-    this.socketService.on('stockHistoryCreated', () => this.loadDashboardData());
+    const refreshEvents = [
+      'productChanged',
+      'productCreated',
+      'productUpdated',
+      'productDeleted',
+      'stockChanged',
+      'stockImported',
+      'stockExported',
+      'stockHistoryCreated'
+    ];
 
+    refreshEvents.forEach((eventName) => {
+      this.socketService.on(eventName, () => {
+        this.loadDashboardData();
+      });
+    });
+
+    // ✅ This is the key event — triggered by user actions via socket.ts
     this.socketService.on('notificationCreated', (notification: any) => {
       if (!notification) return;
-      if (notification.role === 'admin') return;
-      if (notification.userName === this.name) return;
 
+      // Prepend new notification and increment unread badge
       this.notifications = [notification, ...this.notifications];
+      this.unreadCount++;
+      this.hasNewNotification = true;
 
+      // Auto-clear the ring animation after 3 seconds
+      setTimeout(() => {
+        this.hasNewNotification = false;
+      }, 3000);
+
+      // Show toast popup on admin screen
       Swal.fire({
         toast: true,
         position: 'top-end',
         icon: 'info',
-        title: notification.message || 'New activity',
+        title: notification.message || 'New stock activity',
         showConfirmButton: false,
-        timer: 3000
+        timer: 4000,
+        timerProgressBar: true
       });
+
+      // Refresh data so charts + stats update instantly
+      this.loadDashboardData();
     });
   }
 
   loadNotifications(): void {
-    this.http.get<any>('http://localhost:5000/api/notifications', this.getHeaders()).subscribe({
-      next: (res: any) => {
-        this.notifications = Array.isArray(res) ? res : res?.notifications || res?.data || [];
-      },
-      error: () => {
-        this.notifications = [];
-      }
-    });
+    this.http
+      .get<any>('https://stocksage-inventory.onrender.com/api/notifications', this.getHeaders())
+      .subscribe({
+        next: (res: any) => {
+          const loaded = Array.isArray(res) ? res : res?.notifications || res?.data || [];
+          // Only load from server if we don't already have real-time ones
+          if (this.notifications.length === 0) {
+            this.notifications = loaded;
+            this.unreadCount = loaded.length;
+          }
+        },
+        error: () => {
+          // Silently fail — real-time socket notifications still work
+        }
+      });
   }
 
   openNotifications(): void {
     this.showNotifications = !this.showNotifications;
 
-    if (this.showNotifications && this.notifications.length > 0) {
-      this.http.put('http://localhost:5000/api/notifications/read-all', {}, this.getHeaders()).subscribe({
-        next: () => {
-          setTimeout(() => {
-            this.notifications = [];
-          }, 800);
-        },
-        error: () => {}
-      });
+    if (this.showNotifications) {
+      // ✅ Reset unread count and animation when panel is opened
+      this.unreadCount = 0;
+      this.hasNewNotification = false;
+
+      // Mark all as read on the server (best-effort)
+      this.http
+        .put(
+          'https://stocksage-inventory.onrender.com/api/notifications/read-all',
+          {},
+          this.getHeaders()
+        )
+        .subscribe({ error: () => {} });
     }
   }
 
@@ -347,13 +396,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.allProducts.forEach((product: any) => {
       const category = product.category || 'Uncategorized';
-      grouped[category] = (grouped[category] || 0) + Number(product.quantity || product.qty || 0);
+      grouped[category] =
+        (grouped[category] || 0) + Number(product.quantity || product.qty || 0);
     });
 
     this.categoryStock = this.categoriesList.map((category) => ({
       category,
       stock: grouped[category] || 0,
-      percent: this.totalStock > 0 ? Math.round(((grouped[category] || 0) / this.totalStock) * 100) : 0
+      percent:
+        this.totalStock > 0
+          ? Math.round(((grouped[category] || 0) / this.totalStock) * 100)
+          : 0
     }));
   }
 
@@ -371,7 +424,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   renderDashboardCharts(): void {
     if (!this.viewReady || this.activeView !== 'dashboard') return;
-
     this.renderStockChart();
     this.renderWeeklyChart();
   }
@@ -399,9 +451,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false }
-        },
+        plugins: { legend: { display: false } },
         scales: {
           y: { beginAtZero: true },
           x: { grid: { display: false } }
@@ -451,9 +501,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom' }
-        },
+        plugins: { legend: { position: 'bottom' } },
         scales: {
           y: { beginAtZero: true },
           x: { grid: { display: false } }
@@ -504,19 +552,33 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.productForm.addedBy = this.name;
     this.productForm.role = this.role;
 
-    const request$ = this.editingProductId
-      ? this.productService.updateProduct(this.editingProductId, this.productForm)
+    const wasEditing = !!this.editingProductId;
+
+    const request$ = wasEditing
+      ? this.productService.updateProduct(this.editingProductId!, this.productForm)
       : this.productService.createProduct(this.productForm);
 
     request$.subscribe({
       next: () => {
         this.isSaving = false;
 
-        const wasEditing = !!this.editingProductId;
+        // ✅ Admin actions also emit socket events so other admins stay in sync
+        if (wasEditing) {
+          this.socketService.emit('user_product_updated', {
+            productName: this.productForm.name,
+            addedBy: this.name,
+            role: this.role
+          });
+        } else {
+          this.socketService.emit('user_product_created', {
+            productName: this.productForm.name,
+            addedBy: this.name,
+            role: this.role
+          });
+        }
 
         this.editingProductId = null;
         this.productForm = this.createEmptyForm();
-
         this.loadDashboardData();
 
         Swal.fire({
@@ -526,9 +588,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
           showConfirmButton: false
         });
 
-        if (!addNew) {
-          this.setView('products');
-        }
+        if (!addNew) this.setView('products');
       },
       error: (err: any) => {
         this.isSaving = false;
@@ -574,14 +634,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.productService.deleteProduct(product._id || product.id).subscribe({
         next: () => {
+          // ✅ Emit so all clients refresh
+          this.socketService.emit('user_product_deleted', {
+            productName: product.name,
+            addedBy: this.name,
+            role: this.role
+          });
+
           this.loadDashboardData();
 
-          Swal.fire({
-            icon: 'success',
-            title: 'Deleted!',
-            timer: 1200,
-            showConfirmButton: false
-          });
+          Swal.fire({ icon: 'success', title: 'Deleted!', timer: 1200, showConfirmButton: false });
         },
         error: (err: any) => {
           Swal.fire('Error', err.error?.message || 'Failed to delete product', 'error');
@@ -591,12 +653,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   prepareMovement(type: 'import' | 'export'): void {
-    this.movementForm = {
-      type,
-      category: '',
-      productId: '',
-      quantity: 0
-    };
+    this.movementForm = { type, category: '', productId: '', quantity: 0 };
   }
 
   get movementProducts() {
@@ -605,7 +662,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   submitMovement(): void {
-    const product = this.allProducts.find((p: any) => (p._id || p.id) === this.movementForm.productId);
+    const product = this.allProducts.find(
+      (p: any) => (p._id || p.id) === this.movementForm.productId
+    );
     const qty = Number(this.movementForm.quantity || 0);
     const movementType = this.movementForm.type;
 
@@ -630,6 +689,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.productService.updateProduct(product._id || product.id, updatedProduct).subscribe({
       next: () => {
+        // ✅ Emit so user dashboards also refresh
+        const socketEvent =
+          movementType === 'import' ? 'user_stock_imported' : 'user_stock_exported';
+
+        this.socketService.emit(socketEvent, {
+          productName: product.name,
+          category: product.category,
+          quantity: qty,
+          userName: this.name,
+          role: this.role
+        });
+
         this.loadDashboardData();
 
         Swal.fire({
@@ -659,25 +730,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         u._id === this.userForm._id ? { ...this.userForm } : u
       );
     } else {
-      this.users.push({
-        ...this.userForm,
-        _id: String(Date.now())
-      });
+      this.users.push({ ...this.userForm, _id: String(Date.now()) });
     }
 
-    this.userForm = {
-      _id: '',
-      name: '',
-      email: '',
-      role: 'user'
-    };
+    this.userForm = { _id: '', name: '', email: '', role: 'user' };
 
-    Swal.fire({
-      icon: 'success',
-      title: 'User saved',
-      timer: 1200,
-      showConfirmButton: false
-    });
+    Swal.fire({ icon: 'success', title: 'User saved', timer: 1200, showConfirmButton: false });
   }
 
   editUser(user: any): void {
@@ -698,13 +756,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       this.userService.deleteUser(user._id || user.id).subscribe({
         next: () => {
           this.users = this.users.filter((u) => u._id !== user._id);
-
-          Swal.fire({
-            icon: 'success',
-            title: 'Deleted!',
-            timer: 1200,
-            showConfirmButton: false
-          });
+          Swal.fire({ icon: 'success', title: 'Deleted!', timer: 1200, showConfirmButton: false });
         },
         error: (err: any) => {
           Swal.fire('Error', err.error?.message || 'Failed to delete user', 'error');

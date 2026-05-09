@@ -5,7 +5,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
   providedIn: 'root'
 })
 export class ProductService {
-  private API = 'http://localhost:5000/api/products';
+  private API = 'https://stocksage-inventory.onrender.com/api/products';
 
   constructor(private http: HttpClient) {}
 

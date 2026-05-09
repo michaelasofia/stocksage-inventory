@@ -25,6 +25,16 @@ type UserView =
   templateUrl: './user-dashboard.component.html'
 })
 export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+  isSidebarOpen = false;
+
+  toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  closeSidebar(): void {
+    this.isSidebarOpen = false;
+  }
+
   activeView: UserView = 'dashboard';
 
   name = 'User';
@@ -34,6 +44,7 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
   filteredProducts: any[] = [];
   categoryStock: any[] = [];
   stockHistory: any[] = [];
+  notifications: any[] = [];
 
   productCount = 0;
   totalStock = 0;
@@ -87,16 +98,13 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
     this.productForm = this.createEmptyForm();
-
     this.startClock();
     this.listenToRealtime();
     this.loadDashboardData();
   }
 
   ngAfterViewInit(): void {
-    setTimeout(() => {
-      this.calculateStats();
-    }, 300);
+    setTimeout(() => this.calculateStats(), 300);
   }
 
   ngOnDestroy(): void {
@@ -200,9 +208,7 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
   updateClock(): void {
     const now = new Date();
 
-    this.currentDayNumber = now.toLocaleDateString('en-US', {
-      day: 'numeric'
-    });
+    this.currentDayNumber = now.toLocaleDateString('en-US', { day: 'numeric' });
 
     this.currentDate = now.toLocaleDateString('en-US', {
       month: 'long',
@@ -218,15 +224,37 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   listenToRealtime(): void {
-    this.socketService.on('productChanged', () => {
-      this.loadDashboardData();
+    const refreshEvents = [
+      'productChanged',
+      'productCreated',
+      'productUpdated',
+      'productDeleted',
+      'stockChanged',
+      'stockImported',
+      'stockExported',
+      'stockHistoryCreated'
+    ];
+
+    refreshEvents.forEach((eventName) => {
+      this.socketService.on(eventName, () => {
+        this.loadDashboardData();
+      });
     });
 
-    this.socketService.on('productDeleted', () => {
-      this.loadDashboardData();
-    });
+    this.socketService.on('notificationCreated', (notification: any) => {
+      if (!notification) return;
 
-    this.socketService.on('stockHistoryCreated', () => {
+      this.notifications = [notification, ...this.notifications];
+
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'info',
+        title: notification.message || 'New stock activity',
+        showConfirmButton: false,
+        timer: 3000
+      });
+
       this.loadDashboardData();
     });
   }
@@ -234,9 +262,7 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
   setView(view: UserView): void {
     this.activeView = view;
 
-    if (view === 'dashboard') {
-      this.loadDashboardData();
-    }
+    if (view === 'dashboard') this.loadDashboardData();
 
     if (view === 'inventory' && !this.editingProductId) {
       this.productForm = this.createEmptyForm();
@@ -249,10 +275,7 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
 
     if (view === 'import') this.prepareMovement('import');
     if (view === 'export') this.prepareMovement('export');
-
-    if (view === 'history') {
-      this.loadHistory();
-    }
+    if (view === 'history') this.loadHistory();
   }
 
   calculateStats(): void {
@@ -311,6 +334,7 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
     this.selectedCategory = category;
     this.activeView = 'products';
     this.applyFilter();
+    this.closeSidebar();
   }
 
   saveProduct(addNew: boolean): void {
@@ -329,19 +353,33 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
     this.productForm.addedBy = this.name;
     this.productForm.role = this.role;
 
-    const request$ = this.editingProductId
-      ? this.productService.updateProduct(this.editingProductId, this.productForm)
+    const wasEditing = !!this.editingProductId;
+
+    const request$ = wasEditing
+      ? this.productService.updateProduct(this.editingProductId!, this.productForm)
       : this.productService.createProduct(this.productForm);
 
     request$.subscribe({
       next: () => {
         this.isSaving = false;
 
-        const wasEditing = !!this.editingProductId;
+        // ✅ Notify admin in real-time via socket
+        if (wasEditing) {
+          this.socketService.emit('user_product_updated', {
+            productName: this.productForm.name,
+            addedBy: this.name,
+            role: this.role
+          });
+        } else {
+          this.socketService.emit('user_product_created', {
+            productName: this.productForm.name,
+            addedBy: this.name,
+            role: this.role
+          });
+        }
 
         this.editingProductId = null;
         this.productForm = this.createEmptyForm();
-
         this.loadDashboardData();
 
         Swal.fire({
@@ -351,9 +389,7 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
           showConfirmButton: false
         });
 
-        if (!addNew) {
-          this.setView('products');
-        }
+        if (!addNew) this.setView('products');
       },
       error: (err: any) => {
         this.isSaving = false;
@@ -429,6 +465,18 @@ export class UserDashboardComponent implements OnInit, AfterViewInit, OnDestroy 
 
     this.productService.updateProduct(product._id || product.id, updatedProduct).subscribe({
       next: () => {
+        // ✅ Notify admin in real-time via socket
+        const socketEvent =
+          movementType === 'import' ? 'user_stock_imported' : 'user_stock_exported';
+
+        this.socketService.emit(socketEvent, {
+          productName: product.name,
+          category: product.category,
+          quantity: qty,
+          userName: this.name,
+          role: this.role
+        });
+
         this.loadDashboardData();
 
         Swal.fire({

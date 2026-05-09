@@ -8,13 +8,22 @@ import { AuthService } from '../../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './sidebar.component.html',
-  // Removed styleUrls: ['./sidebar.component.css'] to fix error
 })
 export class SidebarComponent {
+  isSidebarOpen = false;
+
   constructor(private auth: AuthService, private router: Router) {}
 
+  toggleSidebar() {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  closeSidebar() {
+    this.isSidebarOpen = false;
+  }
+
   logout() {
-    if(confirm('Are you sure you want to sign out?')) {
+    if (confirm('Are you sure you want to sign out?')) {
       this.auth.logout();
       this.router.navigate(['/auth/login']);
     }

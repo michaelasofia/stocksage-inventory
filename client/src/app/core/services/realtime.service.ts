@@ -7,7 +7,7 @@ export class RealtimeService {
   private socket: Socket;
 
   constructor() {
-    this.socket = io('http://localhost:5000'); // Your server URL
+    this.socket = io('https://stocksage-inventory.onrender.com'); // Your server URL
   }
 
   // Admin: Notify when user exports
